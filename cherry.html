@@ -1,4 +1,555 @@
-<script>
-<!-- code by https://www.html-code-generator.com -->
-document.write(decodeURIComponent('%3C!DOCTYPE%20html%3E%0A%3Chtml%3E%0A%3Chead%3E%0A%3Cmeta%20charset%3D%22UTF-8%22%3E%0A%3Ctitle%3ECHERRY%20Access%3C%2Ftitle%3E%0A%3Cstyle%3E%0Abody%7B%0A%20%20%20%20font-family%3AArial%2Csans-serif%3B%0A%20%20%20%20background%3A%23111%3B%0A%20%20%20%20color%3Awhite%3B%0A%20%20%20%20text-align%3Acenter%3B%0A%20%20%20%20padding%3A40px%3B%0A%7D%0Ainput%2Cbutton%7B%0A%20%20%20%20padding%3A10px%3B%0A%20%20%20%20margin%3A5px%3B%0A%7D%0A%23adminPanel%7B%0A%20%20%20%20display%3Anone%3B%0A%20%20%20%20border%3A1px%20solid%20%23444%3B%0A%20%20%20%20padding%3A20px%3B%0A%20%20%20%20margin-top%3A20px%3B%0A%7D%0A%3C%2Fstyle%3E%0A%3C%2Fhead%3E%0A%3Cbody%3E%0A%0A%3Ch1%3ECHERRY%20Access%3C%2Fh1%3E%0A%0A%3Cinput%20id%3D%22codeInput%22%20placeholder%3D%22Access%20Code%22%3E%0A%3Cbutton%20onclick%3D%22login()%22%3EEnter%3C%2Fbutton%3E%0A%0A%3Cdiv%20id%3D%22terms%22%20style%3D%22display%3Anone%3B%22%3E%0A%20%20%20%20%3Ch3%3ETerms%20%26%20Conditions%3C%2Fh3%3E%0A%20%20%20%20%3Cp%3ENo%20sharing.%20No%20refunds.%3C%2Fp%3E%0A%20%20%20%20%3Cbutton%20onclick%3D%22openCherry()%22%3EI%20Agree%3C%2Fbutton%3E%0A%3C%2Fdiv%3E%0A%0A%3Cdiv%20id%3D%22adminPanel%22%3E%0A%20%20%20%20%3Ch2%3EAdmin%20Panel%3C%2Fh2%3E%0A%0A%20%20%20%20%3Cinput%20id%3D%22newCode%22%20placeholder%3D%22New%20Code%22%3E%0A%20%20%20%20%3Cbutton%20onclick%3D%22addCode()%22%3EAdd%20Code%3C%2Fbutton%3E%0A%0A%20%20%20%20%3Ch3%3ECodes%3C%2Fh3%3E%0A%20%20%20%20%3Cul%20id%3D%22codeList%22%3E%3C%2Ful%3E%0A%0A%20%20%20%20%3Ch3%3ELogs%3C%2Fh3%3E%0A%20%20%20%20%3Cul%20id%3D%22logList%22%3E%3C%2Ful%3E%0A%3C%2Fdiv%3E%0A%0A%3Cscript%20type%3D%22module%22%3E%0A%0Aimport%20%7B%20initializeApp%20%7D%20from%20%22https%3A%2F%2Fwww.gstatic.com%2Ffirebasejs%2F10.12.2%2Ffirebase-app.js%22%3B%0Aimport%20%7B%20getDatabase%2C%20ref%2C%20get%2C%20set%2C%20remove%2C%20push%20%7D%20from%20%22https%3A%2F%2Fwww.gstatic.com%2Ffirebasejs%2F10.12.2%2Ffirebase-database.js%22%3B%0Aimport%20%7B%20getAuth%2C%20signInAnonymously%20%7D%20from%20%22https%3A%2F%2Fwww.gstatic.com%2Ffirebasejs%2F10.12.2%2Ffirebase-auth.js%22%3B%0A%0Aconst%20firebaseConfig%20%3D%20%7B%0A%20%20apiKey%3A%20%22AIzaSyDItm8wa73Vc-27G41YFMsoTbpJKE1eqyI%22%2C%0A%20%20authDomain%3A%20%22dontleak-b54c1.firebaseapp.com%22%2C%0A%20%20databaseURL%3A%20%22https%3A%2F%2Fdontleak-b54c1-default-rtdb.firebaseio.com%22%2C%0A%20%20projectId%3A%20%22dontleak-b54c1%22%2C%0A%20%20storageBucket%3A%20%22dontleak-b54c1.firebasestorage.app%22%2C%0A%20%20messagingSenderId%3A%20%2287824315321%22%2C%0A%20%20appId%3A%20%221%3A87824315321%3Aweb%3A6e8e145cabfc56a4c3fc68%22%0A%7D%3B%0A%0Aconst%20app%20%3D%20initializeApp(firebaseConfig)%3B%0Aconst%20db%20%3D%20getDatabase(app)%3B%0Aconst%20auth%20%3D%20getAuth(app)%3B%0A%0Alet%20uid%20%3D%20%22unknown%22%3B%0A%0AsignInAnonymously(auth).then((cred)%3D%3E%7B%0A%20%20%20%20uid%20%3D%20cred.user.uid%3B%0A%7D)%3B%0A%0Awindow.login%20%3D%20async%20function()%20%7B%0A%0A%20%20%20%20const%20code%20%3D%20document.getElementById(%22codeInput%22).value%3B%0A%0A%20%20%20%20if(code%20%3D%3D%3D%20%22FRFRNOLEAK%22)%7B%0A%20%20%20%20%20%20%20%20document.getElementById(%22adminPanel%22).style.display%20%3D%20%22block%22%3B%0A%20%20%20%20%20%20%20%20loadCodes()%3B%0A%20%20%20%20%20%20%20%20loadLogs()%3B%0A%20%20%20%20%20%20%20%20return%3B%0A%20%20%20%20%7D%0A%0A%20%20%20%20const%20snap%20%3D%20await%20get(ref(db%2C%22codes%2F%22%2Bcode))%3B%0A%0A%20%20%20%20if(snap.exists())%7B%0A%20%20%20%20%20%20%20%20await%20push(ref(db%2C%22logs%22)%2C%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20code%3Acode%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20uid%3Auid%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20time%3Anew%20Date().toLocaleString()%0A%20%20%20%20%20%20%20%20%7D)%3B%0A%0A%20%20%20%20%20%20%20%20document.getElementById(%22terms%22).style.display%20%3D%20%22block%22%3B%0A%20%20%20%20%7D%20else%20%7B%0A%20%20%20%20%20%20%20%20alert(%22Invalid%20code%22)%3B%0A%20%20%20%20%7D%0A%7D%3B%0A%0Awindow.openCherry%20%3D%20function()%7B%0A%0A%20%20%20%20const%20win%20%3D%20window.open(%22about%3Ablank%22%2C%22_blank%22)%3B%0A%0A%20%20%20%20win.document.write(%60%0A%20%20%20%20%3C!DOCTYPE%20html%3E%0A%20%20%20%20%3Chtml%3E%0A%20%20%20%20%3Cbody%20style%3D%22margin%3A0%3B%22%3E%0A%20%20%20%20%20%20%20%20%3Ciframe%0A%20%20%20%20%20%20%20%20src%3D%22https%3A%2F%2Fcdn.jsdelivr.net%2Fgh%2Fplssubcribesubcribe-ship-it%2FCHERRY%40main%2Findex.svg%22%0A%20%20%20%20%20%20%20%20style%3D%22width%3A100vw%3Bheight%3A100vh%3Bborder%3Anone%3B%22%3E%0A%20%20%20%20%20%20%20%20%3C%2Fiframe%3E%0A%20%20%20%20%3C%2Fbody%3E%0A%20%20%20%20%3C%2Fhtml%3E%0A%20%20%20%20%60)%3B%0A%0A%20%20%20%20win.document.close()%3B%0A%7D%3B%0A%0Awindow.addCode%20%3D%20async%20function()%7B%0A%0A%20%20%20%20const%20code%20%3D%20document.getElementById(%22newCode%22).value%3B%0A%0A%20%20%20%20if(!code)%20return%3B%0A%0A%20%20%20%20await%20set(ref(db%2C%22codes%2F%22%2Bcode)%2Ctrue)%3B%0A%0A%20%20%20%20loadCodes()%3B%0A%7D%3B%0A%0Aasync%20function%20loadCodes()%7B%0A%0A%20%20%20%20const%20list%20%3D%20document.getElementById(%22codeList%22)%3B%0A%20%20%20%20list.innerHTML%20%3D%20%22%22%3B%0A%0A%20%20%20%20const%20snap%20%3D%20await%20get(ref(db%2C%22codes%22))%3B%0A%0A%20%20%20%20if(!snap.exists())%20return%3B%0A%0A%20%20%20%20const%20data%20%3D%20snap.val()%3B%0A%0A%20%20%20%20for(const%20code%20in%20data)%7B%0A%0A%20%20%20%20%20%20%20%20const%20li%20%3D%20document.createElement(%22li%22)%3B%0A%0A%20%20%20%20%20%20%20%20li.innerHTML%20%3D%0A%20%20%20%20%20%20%20%20code%20%2B%0A%20%20%20%20%20%20%20%20%60%20%3Cbutton%20onclick%3D%22deleteCode(\'%24%7Bcode%7D\')%22%3EDelete%3C%2Fbutton%3E%60%3B%0A%0A%20%20%20%20%20%20%20%20list.appendChild(li)%3B%0A%20%20%20%20%7D%0A%7D%0A%0Awindow.deleteCode%20%3D%20async%20function(code)%7B%0A%0A%20%20%20%20await%20remove(ref(db%2C%22codes%2F%22%2Bcode))%3B%0A%0A%20%20%20%20loadCodes()%3B%0A%7D%3B%0A%0Aasync%20function%20loadLogs()%7B%0A%0A%20%20%20%20const%20list%20%3D%20document.getElementById(%22logList%22)%3B%0A%20%20%20%20list.innerHTML%20%3D%20%22%22%3B%0A%0A%20%20%20%20const%20snap%20%3D%20await%20get(ref(db%2C%22logs%22))%3B%0A%0A%20%20%20%20if(!snap.exists())%20return%3B%0A%0A%20%20%20%20const%20data%20%3D%20snap.val()%3B%0A%0A%20%20%20%20for(const%20id%20in%20data)%7B%0A%0A%20%20%20%20%20%20%20%20const%20item%20%3D%20data%5Bid%5D%3B%0A%0A%20%20%20%20%20%20%20%20const%20li%20%3D%20document.createElement(%22li%22)%3B%0A%0A%20%20%20%20%20%20%20%20li.textContent%20%3D%0A%20%20%20%20%20%20%20%20%20%20%20%20item.time%20%2B%0A%20%20%20%20%20%20%20%20%20%20%20%20%22%20%7C%20%22%20%2B%0A%20%20%20%20%20%20%20%20%20%20%20%20item.code%20%2B%0A%20%20%20%20%20%20%20%20%20%20%20%20%22%20%7C%20UID%3A%20%22%20%2B%0A%20%20%20%20%20%20%20%20%20%20%20%20item.uid%3B%0A%0A%20%20%20%20%20%20%20%20list.appendChild(li)%3B%0A%20%20%20%20%7D%0A%7D%0A%0A%3C%2Fscript%3E%0A%0A%3C%2Fbody%3E%0A%3C%2Fhtml%3E%0A%60%60%60'));
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Paid Access</title>
+<style>
+body{
+    font-family:Arial,sans-serif;
+    background:#111;
+    color:white;
+    text-align:center;
+    padding:40px;
+}
+input,button{
+    padding:10px;
+    margin:5px;
+}
+#adminPanel{
+    display:none;
+    border:1px solid #444;
+    padding:20px;
+    margin-top:20px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Paid Access</h1>
+
+<button onclick="openChat()">💬 Chat (PLEASE SHARE THIS NOT THE ACCESS CODE)
+</button>
+<br><br>
+
+<input id="codeInput" placeholder="Access Code">
+<button onclick="login()">Enter</button>
+
+<div id="terms" style="display:none;">
+    <h3>Terms & Conditions</h3>
+    <p>No sharing. No refunds.</p>
+    <button onclick="openCherry()">CHERRY</button>
+    <button onclick="openGnMath()">GnMath</button>
+    <button onclick="openUGS()">UGS Files</button>
+    <button onclick="openArctic()">Artic</button>
+    <button onclick="openLinkUnblocker()">LINK UNBLOCKER</button>
+</div>
+
+<div id="adminPanel">
+    <h2>Admin Panel</h2>
+
+<input id="newCode" placeholder="New Code">
+ <input id="newName" placeholder="Nickname">
+<button onclick="addCode()">Add Code</button>
+
+    <h3>Codes</h3>
+    <ul id="codeList"></ul>
+
+<h3>Logs</h3>
+<button onclick="deleteAllLogs()">Delete All Logs</button>
+<ul id="logList"></ul>
+</div>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, get, set, remove, push } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDItm8wa73Vc-27G41YFMsoTbpJKE1eqyI",
+  authDomain: "dontleak-b54c1.firebaseapp.com",
+  databaseURL: "https://dontleak-b54c1-default-rtdb.firebaseio.com",
+  projectId: "dontleak-b54c1",
+  storageBucket: "dontleak-b54c1.firebasestorage.app",
+  messagingSenderId: "87824315321",
+  appId: "1:87824315321:web:6e8e145cabfc56a4c3fc68"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const auth = getAuth(app);
+
+let uid = "unknown";
+
+signInAnonymously(auth).then((cred)=>{
+    uid = cred.user.uid;
+});
+
+window.login = async function() {
+
+    const code = document.getElementById("codeInput").value.trim();
+
+    if (!code) {
+        alert("Enter an access code");
+        return;
+    }
+
+if (code === "OMGSTeven") {
+    document.getElementById("adminPanel").style.display = "block";
+    loadCodes();
+    loadLogs();
+    return;
+}
+
+const snap = await get(ref(db, "codes/" + code));
+
+    if (snap.exists()) {
+        await push(ref(db, "logs"), {
+            code: code,
+            uid: uid,
+            time: new Date().toLocaleString()
+        });
+
+        document.getElementById("terms").style.display = "block";
+    } else {
+        alert("Invalid code");
+    }
+};
+
+   
+window.openChat = function() {
+    window.open("https://oo396jpx.yapp.page/", "_blank");
+};
+
+window.openCherry = function(){
+
+    const win = window.open("about:blank","_blank");
+
+    win.document.write(`
+    <!DOCTYPE html>
+    <html>
+    <body style="margin:0;">
+        <iframe
+        src="https://cdn.jsdelivr.net/gh/plssubcribesubcribe-ship-it/CHERRY@main/inwaefawefhweytg2376ewdex.svg"
+        style="width:100vw;height:100vh;border:none;">
+        </iframe>
+    </body>
+    </html>
+    `);
+
+    win.document.close();
+};
+
+
+
+window.openGnMath = function(){
+
+    const win = window.open("about:blank","_blank");
+
+    win.document.write(`
+    <!DOCTYPE html>
+    <html>
+    <body style="margin:0;">
+        <iframe
+        src="https://cdn.jsdelivr.net/gh/plssubcribesubcribe-ship-it/mywebby@main/gnENNNNZEEEEEmath.svg"
+        style="width:100vw;height:100vh;border:none;">
+        </iframe>
+    </body>
+    </html>
+    `);
+
+    win.document.close();
+};
+
+window.openUGS = function(){
+
+    const win = window.open("about:blank","_blank");
+
+    win.document.write(`
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>UGS Files</title>
+        <style>
+            body {
+                font-family: Arial, sans-serif;
+                background: linear-gradient(135deg, #2e3244 0%, #36224b 100%);
+                min-height: 100vh;
+                margin: 0;
+                padding: 0;
+                display: flex;
+            }
+
+            .sidebar {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 80px;
+                height: 100vh;
+                background: rgba(0, 0, 0, 0.3);
+                backdrop-filter: blur(10px);
+                padding: 20px 10px;
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+                overflow-y: auto;
+                box-shadow: 2px 0 10px rgba(0,0,0,0.3);
+                z-index: 1000;
+            }
+
+            .sidebar::-webkit-scrollbar {
+                width: 6px;
+            }
+
+            .sidebar::-webkit-scrollbar-track {
+                background: rgba(255,255,255,0.1);
+            }
+
+            .sidebar::-webkit-scrollbar-thumb {
+                background: rgba(255,255,255,0.3);
+                border-radius: 3px;
+            }
+
+            .sidebar-btn {
+                background: rgb(89, 134, 218);
+                border: none;
+                padding: 12px;
+                font-size: 18px;
+                font-weight: 700;
+                border-radius: 8px;
+                cursor: pointer;
+                transition: all 0.2s ease;
+                color: white;
+                text-align: center;
+                min-height: 45px;
+            }
+
+            .sidebar-btn:hover {
+                background: #79aadb;
+                transform: scale(1.05);
+            }
+
+            .sidebar-btn.empty {
+                opacity: 0.4;
+                cursor: default;
+            }
+
+            .sidebar-btn.empty:hover {
+                transform: none;
+                background: rgb(89, 134, 218);
+            }
+
+            .main-content {
+                margin-left: 100px;
+                flex: 1;
+                padding: 20px;
+            }
+
+            h1 {
+                color: white;
+                text-align: center;
+                margin-bottom: 30px;
+                text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            }
+
+            .letter-section {
+                margin-bottom: 40px;
+                padding: 0 20px;
+                max-width: 900px;
+                margin-left: auto;
+                margin-right: auto;
+                min-height: 100px;
+            }
+
+            .letter-section.empty {
+                opacity: 0.5;
+            }
+
+            .letter-header {
+                color: white;
+                font-size: 32px;
+                font-weight: bold;
+                margin-bottom: 15px;
+                padding-bottom: 10px;
+                border-bottom: 3px solid rgba(255,255,255,0.3);
+                text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            }
+
+            .buttons-container {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+                align-items: center;
+            }
+
+            .empty-message {
+                color: rgba(255,255,255,0.6);
+                font-style: italic;
+                text-align: center;
+                padding: 20px;
+            }
+
+            input[type="button"] {
+                background: rgb(89, 134, 218);
+                border: none;
+                padding: 15px 30px;
+                font-size: 16px;
+                font-weight: 500;
+                border-radius: 8px;
+                cursor: pointer;
+                box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+                transition: all 0.3s ease;
+                width: 100%;
+                max-width: 600px;
+                color: white;
+                text-align: left;
+            }
+
+            input[type="button"]:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+                background: #79aadb;
+            }
+
+            input[type="button"]:active {
+                transform: translateY(0);
+                box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+
+            @media (max-width: 768px) {
+                .sidebar {
+                    width: 60px;
+                    padding: 15px 5px;
+                }
+                .sidebar-btn {
+                    padding: 8px;
+                    font-size: 16px;
+                }
+                .main-content {
+                    margin-left: 70px;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="sidebar" id="sidebar">
+        </div>
+
+        <div class="main-content">
+            <h1>UGS Files</h1>
+        <h2 style="color: white; text-align: center; margin-bottom: 30px; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); font-weight: normal; font-size: 18px;">
+        Files from
+        <a href="https://docs.google.com/document/d/1_FmH3BlSBQI7FGgAQL59-ZPe8eCxs35wel6JUyVaG8Q/"
+            target="_blank"
+            style="display: inline; color: #79aadb; text-decoration: none; font-size: 18px; text-shadow: 1px 1px 2px rgba(0,0,0,0.2);">
+            Ultimate Game Stash Google Doc
+        </a>
+        </h2>
+        <h2 style="color: white; text-align: center; margin-bottom: 30px; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); font-weight: normal; font-size: 18px;">
+        Discord Server:
+        <a href="https://discord.gg/rmVsAqkpkA"
+            target="_blank"
+            style="display: inline; color: #79aadb; text-decoration: none; font-size: 18px; text-shadow: 1px 1px 2px rgba(0,0,0,0.2);">
+            https://discord.gg/rmVsAqkpkA
+        </a>
+        <h2 style="color: white; text-align: center; margin-bottom: 30px; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); font-weight: normal; font-size: 18px;">
+            <input type="text" placeholder="Search..." id="searchInput" style="padding: 13px; width: 100%; max-width: 420px; border-radius: 8px; border: none; box-shadow: 0 2px 4px rgba(7, 105, 218, 0.1);">
+            <script src="https://cdn.jsdelivr.net/gh/bubbls/ugs-singlefile@main/searchbut.js"><\/script>
+        <button id="lolbutton" onclick="const script = document.createElement('script');script.src = 'https://cdn.jsdelivr.net/gh/bubbls/ugs-singlefile@latest/game.js';document.body.appendChild(script);">Click to load if it isnt loading</button>
+        </h2>
+
+
+            <div id="sections-container">
+            </div>
+        </div>
+        <script src="https://cdn.jsdelivr.net/gh/bubbls/ugs-singlefile@main/games.js"><\/script>
+    </body>
+    </html>
+    `);
+
+    win.document.close();
+};
+
+window.openArctic = function(){
+
+    const win = window.open("about:blank","_blank");
+
+    win.document.write(`
+    <!doctype html><html><body><script>(()=>{const r="arctic-root",n=Date.now(),a=atob("aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L2doL3NlYWxpZWUxMS9hcmN0aWNAbWFpbi9pbmRleC5odG1sfGh0dHBzOi8vZ2NvcmUuanNkZWxpdnIubmV0L2doL3NlYWxpZWUxMS9hcmN0aWNAbWFpbi9pbmRleC5odG1sfGh0dHBzOi8vdGVzdGluZ2NmLmpzZGVsaXZyLm5ldC9naC9zZWFsaWVlMTEvYXJjdGljQG1haW4vaW5kZXguaHRtbHxodHRwczovL3Jhdy5naXRodWJ1c2VyY29udGVudC5jb20vc2VhbGllZTExL2FyY3RpYy9tYWluL2luZGV4Lmh0bWx8aHR0cHM6Ly9jZG4uc3RhdGljYWxseS5pby9naC9zZWFsaWVlMTEvYXJjdGljL21haW4vaW5kZXguaHRtbHxodHRwczovL2VzbS5zaC9naC9zZWFsaWVlMTFAbWFpbi9hcmN0aWMvaW5kZXguaHRtbA==").split("|").map(u=>u+"?d="+n),f=document.createElement("iframe");f.allow="fullscreen";f.style.cssText="position:fixed;inset:0;width:100%;height:100%;border:0";document.body.append(f);const g=()=>{const u=a.shift();if(!u){document.body.innerText="Could not load Arctic.";return}fetch(u,{cache:"no-store"}).then(o=>{if(!o.ok)throw 0;return o.text()}).then(h=>{if(!h.includes(r))throw 0;f.srcdoc=h.replace(/<head>/i,'<head><base href="'+new URL(".",u)+'">')}).catch(g)};g()})()<\/script></body></html>
+    `);
+
+    win.document.close();
+};
+window.openLinkUnblocker = function() {
+
+    const win = window.open("about:blank", "_blank");
+
+    if (!win) return;
+
+    win.document.write(`
+    <!DOCTYPE html>
+    <html>
+    <body style="margin:0;">
+        <iframe
+            src="https://cdn.jsdelivr.net/gh/plssubcribesubcribe-ship-it/math@main/dist/LinWGR%266g382fEWT%24_%24.svg"
+            style="width:100vw;height:100vh;border:none;">
+        </iframe>
+    </body>
+    </html>
+    `);
+
+    win.document.close();
+};
+  
+window.addCode = async function(){
+
+    const code = document.getElementById("newCode").value.trim();
+    const name = document.getElementById("newName").value.trim();
+
+    if(!code) return;
+
+    await set(ref(db,"codes/"+code),{
+        nickname: name || "No Name"
+    });
+
+    loadCodes();
+};
+
+async function loadCodes(){
+
+    const list = document.getElementById("codeList");
+    list.innerHTML = "";
+
+    const snap = await get(ref(db,"codes"));
+
+    if(!snap.exists()) return;
+
+    const data = snap.val();
+
+    for(const code in data){
+
+        const li = document.createElement("li");
+
+const nickname = data[code]?.nickname || "";
+
+if(nickname){
+
+    li.innerHTML =
+        code +
+        ` <button onclick="deleteCode('${code}')">Delete</button> ` +
+        nickname +
+        ` <button onclick="changeNickname('${code}')">Change Nickname</button>`;
+
+}else{
+
+    li.innerHTML =
+        code +
+        ` <button onclick="deleteCode('${code}')">Delete</button> ` +
+        `<button onclick="changeNickname('${code}')">Add Nickname</button>`;
+}
+        list.appendChild(li);
+    }
+}
+
+window.deleteCode = async function(code){
+
+    await remove(ref(db,"codes/"+code));
+
+    loadCodes();
+};
+
+window.changeNickname = async function(code){
+
+    const nickname = prompt("Enter nickname:");
+
+    if(nickname === null) return;
+
+    const snap = await get(ref(db,"codes/"+code));
+
+    if(!snap.exists()) return;
+
+    const data = snap.val();
+
+    await set(ref(db,"codes/"+code),{
+        ...data,
+        nickname: nickname.trim()
+    });
+
+    loadCodes();
+};
+
+async function loadLogs(){
+
+    const list = document.getElementById("logList");
+    list.innerHTML = "";
+
+    const snap = await get(ref(db,"logs"));
+
+    if(!snap.exists()) return;
+
+    const data = snap.val();
+
+    for(const id in data){
+
+        const item = data[id];
+
+        const li = document.createElement("li");
+
+        li.innerHTML =
+            item.time +
+            " | " +
+            item.code +
+            " | UID: " +
+            item.uid +
+            ` <button onclick="deleteLog('${id}')">Delete</button>`;
+
+        list.appendChild(li);
+    }
+}
+window.deleteLog = async function(id){
+
+    console.log("Deleting log:", id);
+
+    try{
+
+        await remove(ref(db,"logs"));
+
+        alert("Deleted!");
+
+        loadLogs();
+
+    }catch(err){
+
+        console.error(err);
+
+        alert(err.message);
+
+    }
+};
+
+window.deleteAllLogs = async function(){
+
+    if(!confirm("Delete ALL logs?")) return;
+
+    try{
+
+        await remove(ref(db,"logs"));
+
+        alert("All logs deleted!");
+
+        loadLogs();
+
+    }catch(err){
+
+        console.error(err);
+
+        alert(err.message);
+
+    }
+};
+  
 </script>
+
+</body>
+</html>
